@@ -1,537 +1,463 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MT5 Lot Calculator (Offline)</title>
-<style>
-  :root {
-    --bg: #0b0d10;
-    --panel: #12151a;
-    --input-bg: #ffffff;
-    --input-fg: #0b0d10;
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --border: #374151;
-    --buy: #16a34a;
-    --sell: #dc2626;
-    --accent: #f59e0b;
-  }
-  * { box-sizing: border-box; }
-  body {
-    font-family: Arial, system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    margin: 0;
-    padding: 14px;
-    display: flex;
-    justify-content: center;
-  }
-  .wrap {
-    width: 100%;
-    max-width: 380px;
-  }
-  .toggle-btn {
-    background: #000000;
-    color: #ffffff;
-    border: 1px solid #6b7280;
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
-    line-height: 1;
-    cursor: pointer;
-    margin-bottom: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .panel {
-    background: #000000;
-    border: 1px solid #6b7280;
-    padding: 12px;
-  }
-  .panel.closed {
-    display: none;
-  }
-  .title {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-bottom: 10px;
-    color: #e5e7eb;
-    border-bottom: 1px solid #262b33;
-    padding-bottom: 6px;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .row label {
-    font-size: 12px;
-    color: #e5e7eb;
-    flex: 0 0 112px;
-  }
-  .row input, .row select {
-    flex: 1;
-    min-width: 0;
-    height: 28px;
-    padding: 2px 6px;
-    font-size: 13px;
-    font-family: Arial, sans-serif;
-    background: var(--input-bg);
-    color: var(--input-fg);
-    border: 1px solid #6b7280;
-  }
-  .side-btn {
-    flex: 1;
-    height: 28px;
-    border: 1px solid #6b7280;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 12px;
-    cursor: pointer;
-  }
-  .side-btn.buy { background: var(--buy); }
-  .side-btn.sell { background: var(--sell); }
-  .out-section {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid #262b33;
-    font-size: 12px;
-  }
-  .out-line {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 6px;
-    font-weight: 600;
-  }
-  .out-val {
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  details {
-    margin-top: 10px;
-    border-top: 1px solid #262b33;
-    padding-top: 8px;
-  }
-  summary {
-    font-size: 12px;
-    color: var(--muted);
-    cursor: pointer;
-    user-select: none;
-    margin-bottom: 8px;
-  }
-  .preset-bar {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  .preset-btn {
-    flex: 1;
-    padding: 5px 6px;
-    font-size: 11px;
-    background: #181c22;
-    color: #e5e7eb;
-    border: 1px solid #4b5563;
-    cursor: pointer;
-  }
-  .hint {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 6px;
-    line-height: 1.35;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lot Calculator — XAUUSD & XAGUSD</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --buy: #238636;
+      --buy-hover: #2ea043;
+      --sell: #da3633;
+      --sell-hover: #f85149;
+      --warn: #d29922;
+      --ok: #3fb950;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+    }
+
+    .preset-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .grid-2 .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .side-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .side-btn {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .side-btn.active.buy {
+      background: var(--buy);
+      border-color: var(--buy-hover);
+      color: #fff;
+    }
+
+    .side-btn.active.sell {
+      background: var(--sell);
+      border-color: var(--sell-hover);
+      color: #fff;
+    }
+
+    .results {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(139, 148, 158, 0.2);
+      font-size: 13px;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .row-label {
+      color: var(--muted);
+    }
+
+    .row-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lot-highlight {
+      color: var(--ok);
+      font-size: 16px;
+    }
+
+    .risk-highlight {
+      color: var(--warn);
+    }
+
+    .meta {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .reset-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <button type="button" id="toggleBtn" class="toggle-btn" onclick="togglePanel()" title="Open/Close Calculator">■</button>
-
-  <div id="panel" class="panel">
-    <div class="title">LOT CALCULATOR</div>
-
-    <div class="row">
-      <label for="balanceInput">BALANCE</label>
-      <input type="number" id="balanceInput" step="any" placeholder="e.g. 1000" oninput="onInputChange()">
+  <div class="app">
+    <div class="header">
+      <div class="title">LOT CALCULATOR</div>
+      <div class="preset-badge" id="specBadge">100 oz · 0.01 pt</div>
     </div>
 
-    <div class="row">
-      <label for="riskInput">RISK %</label>
-      <input type="number" id="riskInput" step="any" value="0.5" oninput="onInputChange()">
+    <div class="field">
+      <label for="symbolPreset">Symbol Preset</label>
+      <select id="symbolPreset">
+        <option value="XAUUSD_2">XAUUSD (2 dig)</option>
+        <option value="XAGUSD">XAGUSD</option>
+      </select>
     </div>
 
-    <div class="row">
-      <label>ORDER TYPE</label>
-      <button type="button" id="orderBtn" class="side-btn buy" onclick="toggleOrderType()">BUY</button>
+    <div class="side-toggle">
+      <button type="button" id="btnBuy" class="side-btn active buy">BUY</button>
+      <button type="button" id="btnSell" class="side-btn sell">SELL</button>
     </div>
 
-    <div class="row">
-      <label for="priceInput">ORDER PRICE</label>
-      <input type="number" id="priceInput" step="any" placeholder="e.g. 2650.00" oninput="onInputChange()">
-    </div>
-
-    <div class="row">
-      <label for="pointsInput">POINTS</label>
-      <input type="number" id="pointsInput" step="any" value="200" oninput="onInputChange()">
-    </div>
-
-    <div class="row">
-      <label for="rrInput">R:R</label>
-      <input type="text" id="rrInput" value="1:3" onblur="onRRBlur()" oninput="updateCalculator()">
-    </div>
-
-    <div class="out-section">
-      <div class="out-line">
-        <span>RISK AMOUNT</span>
-        <span class="out-val" id="riskAmountOut">--</span>
+    <div class="grid-2">
+      <div class="field">
+        <label for="balance">Balance ($)</label>
+        <input type="number" id="balance" step="0.01" min="0" value="1000" />
       </div>
-      <div class="out-line">
-        <span>LOT SIZE</span>
-        <span class="out-val" id="lotSizeOut">--</span>
-      </div>
-      <div class="out-line">
-        <span>STOP LOSS</span>
-        <span class="out-val" id="slOut">--</span>
-      </div>
-      <div class="out-line">
-        <span>TAKE PROFIT</span>
-        <span class="out-val" id="tpOut">--</span>
+      <div class="field">
+        <label for="riskPct">Risk (%)</label>
+        <input type="number" id="riskPct" step="0.05" min="0" value="1" />
       </div>
     </div>
 
-    <details>
-      <summary>Symbol & Lot Specs (Point / Tick / Volume)</summary>
-
-      <div class="preset-bar">
-        <button type="button" class="preset-btn" onclick="applyPreset('XAUUSD')">XAUUSD (2 dig)</button>
-        <button type="button" class="preset-btn" onclick="applyPreset('EURUSD')">EURUSD (5 dig)</button>
-        <button type="button" class="preset-btn" onclick="applyPreset('USDJPY')">USDJPY (3 dig)</button>
+    <div class="grid-2">
+      <div class="field">
+        <label for="entryPrice">Order / Entry Price</label>
+        <input type="number" id="entryPrice" step="0.01" min="0" value="2650.00" />
       </div>
+      <div class="field">
+        <label for="slPoints">Stop Loss (Points)</label>
+        <input type="number" id="slPoints" step="1" min="1" value="250" />
+      </div>
+    </div>
 
+    <div class="field">
+      <label for="rrRatio">Risk : Reward (1 : R)</label>
+      <input type="number" id="rrRatio" step="0.1" min="0.1" value="2" />
+    </div>
+
+    <div class="results">
       <div class="row">
-        <label for="digitsInput">DIGITS</label>
-        <input type="number" id="digitsInput" step="1" min="0" max="8" value="2" oninput="onInputChange()">
+        <span class="row-label">Risk Amount</span>
+        <span class="row-val risk-highlight" id="outRisk">$10.00</span>
       </div>
-
       <div class="row">
-        <label for="pointSizeInput">POINT SIZE</label>
-        <input type="number" id="pointSizeInput" step="any" value="0.01" oninput="onInputChange()">
+        <span class="row-label">Lot Size (Step 0.01)</span>
+        <span class="row-val lot-highlight" id="outLot">0.04</span>
       </div>
-
       <div class="row">
-        <label for="tickSizeInput">TICK SIZE</label>
-        <input type="number" id="tickSizeInput" step="any" value="0.01" oninput="onInputChange()">
+        <span class="row-label">Stop Loss Price</span>
+        <span class="row-val" id="outSL">2647.50</span>
       </div>
-
       <div class="row">
-        <label for="tickValueInput">TICK VALUE</label>
-        <input type="number" id="tickValueInput" step="any" value="1.00" oninput="onInputChange()">
+        <span class="row-label">Take Profit Price</span>
+        <span class="row-val" id="outTP">2655.00</span>
       </div>
+    </div>
 
-      <div class="row">
-        <label for="minLotInput">MIN LOT</label>
-        <input type="number" id="minLotInput" step="any" value="0.01" oninput="onInputChange()">
-      </div>
+    <div class="meta" id="presetInfo">
+      Preset: XAUUSD (2 dig) — Contract: 100 oz, Point size: 0.01 ($1.00 / pt per 1.00 lot).
+    </div>
 
-      <div class="row">
-        <label for="maxLotInput">MAX LOT</label>
-        <input type="number" id="maxLotInput" step="any" value="100.0" oninput="onInputChange()">
-      </div>
-
-      <div class="row">
-        <label for="lotStepInput">LOT STEP</label>
-        <input type="number" id="lotStepInput" step="any" value="0.01" oninput="onInputChange()">
-      </div>
-
-      <div class="hint">
-        Matches MQL5 math: <code>stopDistance = points * pointSize</code>, <code>moneyPerLot = (stopDistance / tickSize) * tickValue</code>, rounded down to <code>lotStep</code>. For XAUUSD with 100 contract size and 0.01 tick size, 1 tick = $1.00 per lot.
-      </div>
-    </details>
+    <button type="button" id="btnReset" class="reset-btn">Reset Saved Inputs</button>
   </div>
-</div>
 
-<script>
-  const STORAGE_KEY = "mt5_lot_calculator_v1";
+  <script>
+    const STORAGE_KEY = "mt5_xau_xag_lot_calc_v1";
 
-  const state = {
-    isBuy: true,
-    isOpen: true,
-    balance: "",
-    price: "",
-    riskPercent: 0.5,
-    points: 200,
-    rrRaw: "1:3",
-    digits: 2,
-    pointSize: 0.01,
-    tickSize: 0.01,
-    tickValue: 1.0,
-    minLot: 0.01,
-    maxLot: 100.0,
-    lotStep: 0.01
-  };
-
-  function parseRR(text) {
-    if (!text) return 0;
-    const cleaned = String(text).replace(/\s+/g, "");
-    const colonPos = cleaned.indexOf(":");
-    if (colonPos >= 0) {
-      const risk = parseFloat(cleaned.slice(0, colonPos));
-      const reward = parseFloat(cleaned.slice(colonPos + 1));
-      if (risk > 0 && reward > 0) {
-        return reward / risk;
+    // Strictly limited to XAUUSD (2 dig) and XAGUSD
+    const PRESETS = {
+      XAUUSD_2: {
+        label: "XAUUSD (2 dig)",
+        contractSize: 100,
+        pointSize: 0.01,
+        decimals: 2,
+        defaultEntry: 2650.00,
+        defaultSLPoints: 250,
+        badge: "100 oz · 0.01 pt",
+        desc: "Preset: XAUUSD (2 dig) — Contract: 100 oz, Point size: 0.01 ($1.00 / pt per 1.00 lot)."
+      },
+      XAGUSD: {
+        label: "XAGUSD",
+        contractSize: 5000,
+        pointSize: 0.001,
+        decimals: 3,
+        defaultEntry: 31.500,
+        defaultSLPoints: 250,
+        badge: "5000 oz · 0.001 pt",
+        desc: "Preset: XAGUSD — Contract: 5,000 oz, Point size: 0.001 ($5.00 / pt per 1.00 lot)."
       }
-      return 0;
-    }
-    const val = parseFloat(cleaned);
-    return val > 0 ? val : 0;
-  }
+    };
 
-  function formatRR(rr) {
-    if (!(rr > 0)) return "--";
-    if (Math.abs(rr - Math.round(rr)) < 1e-7) {
-      return "1:" + Math.round(rr);
-    }
-    return "1:" + rr.toFixed(2);
-  }
+    const el = {
+      symbolPreset: document.getElementById("symbolPreset"),
+      btnBuy: document.getElementById("btnBuy"),
+      btnSell: document.getElementById("btnSell"),
+      balance: document.getElementById("balance"),
+      riskPct: document.getElementById("riskPct"),
+      entryPrice: document.getElementById("entryPrice"),
+      slPoints: document.getElementById("slPoints"),
+      rrRatio: document.getElementById("rrRatio"),
+      outRisk: document.getElementById("outRisk"),
+      outLot: document.getElementById("outLot"),
+      outSL: document.getElementById("outSL"),
+      outTP: document.getElementById("outTP"),
+      specBadge: document.getElementById("specBadge"),
+      presetInfo: document.getElementById("presetInfo"),
+      btnReset: document.getElementById("btnReset")
+    };
 
-  function normalizeToTick(price, tickSize, digits) {
-    const d = Math.max(0, Math.min(8, parseInt(digits, 10) || 0));
-    if (!(tickSize > 0)) {
-      return Number(price.toFixed(d));
-    }
-    const norm = Math.round(price / tickSize) * tickSize;
-    return Number(norm.toFixed(d));
-  }
+    let state = {
+      preset: "XAUUSD_2",
+      side: "BUY",
+      balance: 1000,
+      riskPct: 1,
+      entryPrice: 2650.00,
+      slPoints: 250,
+      rrRatio: 2
+    };
 
-  function volumeDigits(step) {
-    let digits = 0;
-    while (digits < 8 && Number(step.toFixed(digits)) !== step) {
-      digits++;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.preset && PRESETS[parsed.preset]) state.preset = parsed.preset;
+        if (parsed.side === "BUY" || parsed.side === "SELL") state.side = parsed.side;
+        if (Number.isFinite(+parsed.balance)) state.balance = +parsed.balance;
+        if (Number.isFinite(+parsed.riskPct)) state.riskPct = +parsed.riskPct;
+        if (Number.isFinite(+parsed.entryPrice)) state.entryPrice = +parsed.entryPrice;
+        if (Number.isFinite(+parsed.slPoints)) state.slPoints = +parsed.slPoints;
+        if (Number.isFinite(+parsed.rrRatio)) state.rrRatio = +parsed.rrRatio;
+      } catch (_) {}
     }
-    return digits;
-  }
 
-  function applyPreset(symbol) {
-    if (symbol === "XAUUSD") {
-      state.digits = 2;
-      state.pointSize = 0.01;
-      state.tickSize = 0.01;
-      state.tickValue = 1.0;
-      state.minLot = 0.01;
-      state.maxLot = 100.0;
-      state.lotStep = 0.01;
-    } else if (symbol === "EURUSD") {
-      state.digits = 5;
-      state.pointSize = 0.00001;
-      state.tickSize = 0.00001;
-      state.tickValue = 1.0;
-      state.minLot = 0.01;
-      state.maxLot = 100.0;
-      state.lotStep = 0.01;
-    } else if (symbol === "USDJPY") {
-      state.digits = 3;
-      state.pointSize = 0.001;
-      state.tickSize = 0.001;
-      state.tickValue = 0.67;
-      state.minLot = 0.01;
-      state.maxLot = 100.0;
-      state.lotStep = 0.01;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
     }
+
+    function syncInputsFromState() {
+      const p = PRESETS[state.preset];
+      el.symbolPreset.value = state.preset;
+      el.balance.value = state.balance;
+      el.riskPct.value = state.riskPct;
+      el.entryPrice.step = p.pointSize;
+      el.entryPrice.value = Number(state.entryPrice).toFixed(p.decimals);
+      el.slPoints.value = state.slPoints;
+      el.rrRatio.value = state.rrRatio;
+
+      el.btnBuy.classList.toggle("active", state.side === "BUY");
+      el.btnSell.classList.toggle("active", state.side === "SELL");
+
+      el.specBadge.textContent = p.badge;
+      el.presetInfo.textContent = p.desc;
+    }
+
+    function calculate() {
+      const p = PRESETS[state.preset];
+      const balance = Math.max(0, parseFloat(el.balance.value) || 0);
+      const riskPct = Math.max(0, parseFloat(el.riskPct.value) || 0);
+      const entry = Math.max(0, parseFloat(el.entryPrice.value) || 0);
+      const pts = Math.max(0, parseFloat(el.slPoints.value) || 0);
+      const rr = Math.max(0, parseFloat(el.rrRatio.value) || 0);
+
+      state.balance = balance;
+      state.riskPct = riskPct;
+      state.entryPrice = entry;
+      state.slPoints = pts;
+      state.rrRatio = rr;
+      saveState();
+
+      const riskAmount = balance * (riskPct / 100);
+      const valuePerPointPerLot = p.contractSize * p.pointSize;
+      const rawLots = (pts > 0 && valuePerPointPerLot > 0)
+        ? riskAmount / (pts * valuePerPointPerLot)
+        : 0;
+
+      // Round down to 0.01 lot step (minimum 0.01 if positive risk & valid points)
+      const steppedLots = Math.floor(rawLots * 100) / 100;
+      const lotSize = riskAmount > 0 && pts > 0 ? Math.max(0.01, steppedLots) : 0;
+
+      const priceDistSL = pts * p.pointSize;
+      const priceDistTP = priceDistSL * rr;
+
+      let slPrice = 0;
+      let tpPrice = 0;
+
+      if (state.side === "BUY") {
+        slPrice = Math.max(0, entry - priceDistSL);
+        tpPrice = entry + priceDistTP;
+      } else {
+        slPrice = entry + priceDistSL;
+        tpPrice = Math.max(0, entry - priceDistTP);
+      }
+
+      el.outRisk.textContent = `$${riskAmount.toFixed(2)}`;
+      el.outLot.textContent = lotSize.toFixed(2);
+      el.outSL.textContent = slPrice.toFixed(p.decimals);
+      el.outTP.textContent = tpPrice.toFixed(p.decimals);
+    }
+
+    el.symbolPreset.addEventListener("change", () => {
+      const nextPreset = PRESETS[el.symbolPreset.value] ? el.symbolPreset.value : "XAUUSD_2";
+      state.preset = nextPreset;
+      const p = PRESETS[nextPreset];
+      state.entryPrice = p.defaultEntry;
+      state.slPoints = p.defaultSLPoints;
+      syncInputsFromState();
+      calculate();
+    });
+
+    el.btnBuy.addEventListener("click", () => {
+      state.side = "BUY";
+      syncInputsFromState();
+      calculate();
+    });
+
+    el.btnSell.addEventListener("click", () => {
+      state.side = "SELL";
+      syncInputsFromState();
+      calculate();
+    });
+
+    [el.balance, el.riskPct, el.entryPrice, el.slPoints, el.rrRatio].forEach((input) => {
+      input.addEventListener("input", calculate);
+    });
+
+    el.btnReset.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        preset: "XAUUSD_2",
+        side: "BUY",
+        balance: 1000,
+        riskPct: 1,
+        entryPrice: 2650.00,
+        slPoints: 250,
+        rrRatio: 2
+      };
+      syncInputsFromState();
+      calculate();
+    });
+
+    loadState();
     syncInputsFromState();
-    saveState();
-    updateCalculator();
-  }
-
-  function toggleOrderType() {
-    state.isBuy = !state.isBuy;
-    updateOrderButton();
-    saveState();
-    updateCalculator();
-  }
-
-  function updateOrderButton() {
-    const btn = document.getElementById("orderBtn");
-    if (state.isBuy) {
-      btn.textContent = "BUY";
-      btn.className = "side-btn buy";
-    } else {
-      btn.textContent = "SELL";
-      btn.className = "side-btn sell";
-    }
-  }
-
-  function togglePanel() {
-    state.isOpen = !state.isOpen;
-    updatePanelVisibility();
-    saveState();
-    updateCalculator();
-  }
-
-  function updatePanelVisibility() {
-    const panel = document.getElementById("panel");
-    const btn = document.getElementById("toggleBtn");
-    if (state.isOpen) {
-      panel.classList.remove("closed");
-      btn.textContent = "■";
-    } else {
-      panel.classList.add("closed");
-      btn.textContent = "□";
-    }
-  }
-
-  function readInputsToState() {
-    state.balance = document.getElementById("balanceInput").value;
-    state.price = document.getElementById("priceInput").value;
-    state.riskPercent = parseFloat(document.getElementById("riskInput").value) || 0;
-    state.points = parseFloat(document.getElementById("pointsInput").value) || 0;
-    state.rrRaw = document.getElementById("rrInput").value;
-
-    state.digits = parseInt(document.getElementById("digitsInput").value, 10);
-    if (Number.isNaN(state.digits)) state.digits = 2;
-    state.digits = Math.max(0, Math.min(8, state.digits));
-
-    state.pointSize = parseFloat(document.getElementById("pointSizeInput").value) || 0;
-    state.tickSize = parseFloat(document.getElementById("tickSizeInput").value) || 0;
-    state.tickValue = parseFloat(document.getElementById("tickValueInput").value) || 0;
-    state.minLot = parseFloat(document.getElementById("minLotInput").value) || 0;
-    state.maxLot = parseFloat(document.getElementById("maxLotInput").value) || 0;
-    state.lotStep = parseFloat(document.getElementById("lotStepInput").value) || 0;
-  }
-
-  function syncInputsFromState() {
-    document.getElementById("balanceInput").value = state.balance;
-    document.getElementById("priceInput").value = state.price;
-    document.getElementById("riskInput").value = state.riskPercent;
-    document.getElementById("pointsInput").value = state.points;
-    document.getElementById("rrInput").value = state.rrRaw;
-
-    document.getElementById("digitsInput").value = state.digits;
-    document.getElementById("pointSizeInput").value = state.pointSize;
-    document.getElementById("tickSizeInput").value = state.tickSize;
-    document.getElementById("tickValueInput").value = state.tickValue;
-    document.getElementById("minLotInput").value = state.minLot;
-    document.getElementById("maxLotInput").value = state.maxLot;
-    document.getElementById("lotStepInput").value = state.lotStep;
-
-    updateOrderButton();
-    updatePanelVisibility();
-  }
-
-  function onRRBlur() {
-    readInputsToState();
-    const parsed = parseRR(state.rrRaw);
-    if (parsed > 0) {
-      state.rrRaw = formatRR(parsed);
-      document.getElementById("rrInput").value = state.rrRaw;
-    }
-    saveState();
-    updateCalculator();
-  }
-
-  function onInputChange() {
-    readInputsToState();
-    saveState();
-    updateCalculator();
-  }
-
-  function setEmptyOutputs() {
-    document.getElementById("riskAmountOut").textContent = "--";
-    document.getElementById("lotSizeOut").textContent = "--";
-    document.getElementById("slOut").textContent = "--";
-    document.getElementById("tpOut").textContent = "--";
-  }
-
-  function updateCalculator() {
-    if (!state.isOpen) return;
-    readInputsToState();
-
-    const balance = parseFloat(state.balance) || 0;
-    const riskPercent = state.riskPercent;
-    const points = state.points;
-    const rr = parseRR(state.rrRaw);
-    const entryPrice = parseFloat(state.price) || 0;
-
-    if (balance <= 0 || riskPercent <= 0 || points <= 0 || rr <= 0 || entryPrice <= 0) {
-      setEmptyOutputs();
-      return;
-    }
-
-    const pointSize = state.pointSize;
-    const tickSize = state.tickSize;
-    const tickValue = state.tickValue;
-
-    if (pointSize <= 0 || tickSize <= 0 || tickValue <= 0) {
-      setEmptyOutputs();
-      return;
-    }
-
-    const stopDistance = points * pointSize;
-    const riskMoney = balance * (riskPercent / 100.0);
-    const moneyPerLot = (stopDistance / tickSize) * tickValue;
-
-    if (moneyPerLot <= 0) {
-      setEmptyOutputs();
-      return;
-    }
-
-    const rawLots = riskMoney / moneyPerLot;
-    const minLot = state.minLot;
-    const maxLot = state.maxLot;
-    const lotStep = state.lotStep;
-
-    if (minLot <= 0 || maxLot <= 0 || lotStep <= 0) {
-      setEmptyOutputs();
-      return;
-    }
-
-    let lots = Math.floor(rawLots / lotStep) * lotStep;
-    lots = Number(lots.toFixed(volumeDigits(lotStep)));
-
-    document.getElementById("riskAmountOut").textContent = riskMoney.toFixed(2);
-
-    if (lots < minLot) {
-      document.getElementById("lotSizeOut").textContent = "<MIN";
-    } else {
-      if (lots > maxLot) lots = maxLot;
-      const vDigits = volumeDigits(lotStep);
-      document.getElementById("lotSizeOut").textContent = lots.toFixed(vDigits);
-    }
-
-    let slPrice = state.isBuy ? (entryPrice - stopDistance) : (entryPrice + stopDistance);
-    let tpPrice = state.isBuy ? (entryPrice + rr * stopDistance) : (entryPrice - rr * stopDistance);
-
-    slPrice = normalizeToTick(slPrice, tickSize, state.digits);
-    tpPrice = normalizeToTick(tpPrice, tickSize, state.digits);
-
-    document.getElementById("slOut").textContent = slPrice.toFixed(state.digits);
-    document.getElementById("tpOut").textContent = tpPrice.toFixed(state.digits);
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (_) {
-      // Ignore storage quota or restricted mode errors
-    }
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      Object.assign(state, saved);
-    } catch (_) {
-      // Ignore malformed stored state
-    }
-  }
-
-  loadState();
-  syncInputsFromState();
-  updateCalculator();
-</script>
+    calculate();
+  </script>
 </body>
 </html>
