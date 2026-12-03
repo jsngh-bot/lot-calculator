@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lot Calculator — XAUUSD & XAGUSD</title>
+  <title>Lot Calculator — Multi-Instrument</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -178,6 +178,10 @@
       color: var(--warn);
     }
 
+    .reward-highlight {
+      color: var(--ok);
+    }
+
     .meta {
       margin-top: 10px;
       font-size: 11px;
@@ -213,8 +217,25 @@
     <div class="field">
       <label for="symbolPreset">Symbol Preset</label>
       <select id="symbolPreset">
-        <option value="XAUUSD_2">XAUUSD (2 dig)</option>
+        <option value="XAUUSD">XAUUSD</option>
         <option value="XAGUSD">XAGUSD</option>
+        <option value="XAUEUR">XAUEUR</option>
+        <option value="XAUJPY">XAUJPY</option>
+        <option value="EURUSD">EURUSD</option>
+        <option value="GBPUSD">GBPUSD</option>
+        <option value="USDJPY">USDJPY</option>
+        <option value="USDCHF">USDCHF</option>
+        <option value="AUDUSD">AUDUSD</option>
+        <option value="USDCAD">USDCAD</option>
+        <option value="NZDUSD">NZDUSD</option>
+        <option value="EURJPY">EURJPY</option>
+        <option value="GBPJPY">GBPJPY</option>
+        <option value="EURGBP">EURGBP</option>
+        <option value="US30">US30</option>
+        <option value="NAS100">NAS100</option>
+        <option value="SPX500">SPX500</option>
+        <option value="USOIL">USOIL (WTI)</option>
+        <option value="UKOIL">UKOIL (Brent)</option>
       </select>
     </div>
 
@@ -226,80 +247,235 @@
     <div class="grid-2">
       <div class="field">
         <label for="balance">Balance ($)</label>
-        <input type="number" id="balance" step="0.01" min="0" value="1000" />
+        <input type="number" id="balance" step="0.01" min="0" value="10000" />
       </div>
       <div class="field">
         <label for="riskPct">Risk (%)</label>
-        <input type="number" id="riskPct" step="0.05" min="0" value="1" />
+        <input type="number" id="riskPct" step="0.05" min="0" value="0.5" />
       </div>
     </div>
 
     <div class="grid-2">
       <div class="field">
         <label for="entryPrice">Order / Entry Price</label>
-        <input type="number" id="entryPrice" step="0.01" min="0" value="2650.00" />
+        <input type="number" id="entryPrice" step="0.01" min="0" value="0" />
       </div>
       <div class="field">
         <label for="slPoints">Stop Loss (Points)</label>
-        <input type="number" id="slPoints" step="1" min="1" value="250" />
+        <input type="number" id="slPoints" step="1" min="0" value="0" />
       </div>
     </div>
 
     <div class="field">
       <label for="rrRatio">Risk : Reward (1 : R)</label>
-      <input type="number" id="rrRatio" step="0.1" min="0.1" value="2" />
+      <input type="number" id="rrRatio" step="0.1" min="0.1" value="3" />
     </div>
 
     <div class="results">
       <div class="row">
         <span class="row-label">Risk Amount</span>
-        <span class="row-val risk-highlight" id="outRisk">$10.00</span>
+        <span class="row-val risk-highlight" id="outRisk">$50.00</span>
+      </div>
+      <div class="row">
+        <span class="row-label">Reward Amount</span>
+        <span class="row-val reward-highlight" id="outReward">$150.00</span>
       </div>
       <div class="row">
         <span class="row-label">Lot Size (Step 0.01)</span>
-        <span class="row-val lot-highlight" id="outLot">0.04</span>
+        <span class="row-val lot-highlight" id="outLot">0.00</span>
       </div>
       <div class="row">
         <span class="row-label">Stop Loss Price</span>
-        <span class="row-val" id="outSL">2647.50</span>
+        <span class="row-val" id="outSL">0.00</span>
       </div>
       <div class="row">
         <span class="row-label">Take Profit Price</span>
-        <span class="row-val" id="outTP">2655.00</span>
+        <span class="row-val" id="outTP">0.00</span>
       </div>
     </div>
 
     <div class="meta" id="presetInfo">
-      Preset: XAUUSD (2 dig) — Contract: 100 oz, Point size: 0.01 ($1.00 / pt per 1.00 lot).
+      Preset: XAUUSD — Contract: 100 oz, Point size: 0.01 ($1.00 / pt per 1.00 lot).
     </div>
 
-    <button type="button" id="btnReset" class="reset-btn">Reset Saved Inputs</button>
+    <button type="button" id="btnReset" class="reset-btn">Reset to Defaults</button>
   </div>
 
   <script>
-    const STORAGE_KEY = "mt5_xau_xag_lot_calc_v1";
+    const STORAGE_KEY = "mt5_multi_instrument_lot_calc_v1";
 
-    // Strictly limited to XAUUSD (2 dig) and XAGUSD
+    // XAUUSD first and XAGUSD second, followed by common trading instruments
     const PRESETS = {
-      XAUUSD_2: {
-        label: "XAUUSD (2 dig)",
+      XAUUSD: {
+        label: "XAUUSD",
         contractSize: 100,
         pointSize: 0.01,
         decimals: 2,
-        defaultEntry: 2650.00,
-        defaultSLPoints: 250,
+        quoteToUSD: 1,
         badge: "100 oz · 0.01 pt",
-        desc: "Preset: XAUUSD (2 dig) — Contract: 100 oz, Point size: 0.01 ($1.00 / pt per 1.00 lot)."
+        desc: "Preset: XAUUSD — Contract: 100 oz, Point size: 0.01 ($1.00 / pt per 1.00 lot)."
       },
       XAGUSD: {
         label: "XAGUSD",
         contractSize: 5000,
         pointSize: 0.001,
         decimals: 3,
-        defaultEntry: 31.500,
-        defaultSLPoints: 250,
+        quoteToUSD: 1,
         badge: "5000 oz · 0.001 pt",
         desc: "Preset: XAGUSD — Contract: 5,000 oz, Point size: 0.001 ($5.00 / pt per 1.00 lot)."
+      },
+      XAUEUR: {
+        label: "XAUEUR",
+        contractSize: 100,
+        pointSize: 0.01,
+        decimals: 2,
+        quoteToUSD: 1.08,
+        badge: "100 oz · 0.01 pt",
+        desc: "Preset: XAUEUR — Contract: 100 oz, Point size: 0.01 (approx. EUR quote conversion)."
+      },
+      XAUJPY: {
+        label: "XAUJPY",
+        contractSize: 100,
+        pointSize: 0.1,
+        decimals: 1,
+        quoteToUSD: 0.0067,
+        badge: "100 oz · 0.1 pt",
+        desc: "Preset: XAUJPY — Contract: 100 oz, Point size: 0.1 (approx. JPY quote conversion)."
+      },
+      EURUSD: {
+        label: "EURUSD",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 1,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: EURUSD — Contract: 100,000 units, Point size: 0.00001 ($1.00 / pt per 1.00 lot)."
+      },
+      GBPUSD: {
+        label: "GBPUSD",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 1,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: GBPUSD — Contract: 100,000 units, Point size: 0.00001 ($1.00 / pt per 1.00 lot)."
+      },
+      USDJPY: {
+        label: "USDJPY",
+        contractSize: 100000,
+        pointSize: 0.001,
+        decimals: 3,
+        quoteToUSD: 0.0067,
+        badge: "100k · 0.001 pt",
+        desc: "Preset: USDJPY — Contract: 100,000 units, Point size: 0.001 (approx. JPY quote conversion)."
+      },
+      USDCHF: {
+        label: "USDCHF",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 1.13,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: USDCHF — Contract: 100,000 units, Point size: 0.00001 (approx. CHF quote conversion)."
+      },
+      AUDUSD: {
+        label: "AUDUSD",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 1,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: AUDUSD — Contract: 100,000 units, Point size: 0.00001 ($1.00 / pt per 1.00 lot)."
+      },
+      USDCAD: {
+        label: "USDCAD",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 0.72,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: USDCAD — Contract: 100,000 units, Point size: 0.00001 (approx. CAD quote conversion)."
+      },
+      NZDUSD: {
+        label: "NZDUSD",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 1,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: NZDUSD — Contract: 100,000 units, Point size: 0.00001 ($1.00 / pt per 1.00 lot)."
+      },
+      EURJPY: {
+        label: "EURJPY",
+        contractSize: 100000,
+        pointSize: 0.001,
+        decimals: 3,
+        quoteToUSD: 0.0067,
+        badge: "100k · 0.001 pt",
+        desc: "Preset: EURJPY — Contract: 100,000 units, Point size: 0.001 (approx. JPY quote conversion)."
+      },
+      GBPJPY: {
+        label: "GBPJPY",
+        contractSize: 100000,
+        pointSize: 0.001,
+        decimals: 3,
+        quoteToUSD: 0.0067,
+        badge: "100k · 0.001 pt",
+        desc: "Preset: GBPJPY — Contract: 100,000 units, Point size: 0.001 (approx. JPY quote conversion)."
+      },
+      EURGBP: {
+        label: "EURGBP",
+        contractSize: 100000,
+        pointSize: 0.00001,
+        decimals: 5,
+        quoteToUSD: 1.27,
+        badge: "100k · 0.00001 pt",
+        desc: "Preset: EURGBP — Contract: 100,000 units, Point size: 0.00001 (approx. GBP quote conversion)."
+      },
+      US30: {
+        label: "US30",
+        contractSize: 1,
+        pointSize: 1,
+        decimals: 2,
+        quoteToUSD: 1,
+        badge: "1 idx · 1 pt",
+        desc: "Preset: US30 — Contract: 1 index unit, Point size: 1.00 ($1.00 / pt per 1.00 lot)."
+      },
+      NAS100: {
+        label: "NAS100",
+        contractSize: 1,
+        pointSize: 1,
+        decimals: 2,
+        quoteToUSD: 1,
+        badge: "1 idx · 1 pt",
+        desc: "Preset: NAS100 — Contract: 1 index unit, Point size: 1.00 ($1.00 / pt per 1.00 lot)."
+      },
+      SPX500: {
+        label: "SPX500",
+        contractSize: 1,
+        pointSize: 1,
+        decimals: 2,
+        quoteToUSD: 1,
+        badge: "1 idx · 1 pt",
+        desc: "Preset: SPX500 — Contract: 1 index unit, Point size: 1.00 ($1.00 / pt per 1.00 lot)."
+      },
+      USOIL: {
+        label: "USOIL (WTI)",
+        contractSize: 1000,
+        pointSize: 0.01,
+        decimals: 2,
+        quoteToUSD: 1,
+        badge: "1000 bbl · 0.01 pt",
+        desc: "Preset: USOIL (WTI) — Contract: 1,000 barrels, Point size: 0.01 ($10.00 / pt per 1.00 lot)."
+      },
+      UKOIL: {
+        label: "UKOIL (Brent)",
+        contractSize: 1000,
+        pointSize: 0.01,
+        decimals: 2,
+        quoteToUSD: 1,
+        badge: "1000 bbl · 0.01 pt",
+        desc: "Preset: UKOIL (Brent) — Contract: 1,000 barrels, Point size: 0.01 ($10.00 / pt per 1.00 lot)."
       }
     };
 
@@ -313,6 +489,7 @@
       slPoints: document.getElementById("slPoints"),
       rrRatio: document.getElementById("rrRatio"),
       outRisk: document.getElementById("outRisk"),
+      outReward: document.getElementById("outReward"),
       outLot: document.getElementById("outLot"),
       outSL: document.getElementById("outSL"),
       outTP: document.getElementById("outTP"),
@@ -321,15 +498,19 @@
       btnReset: document.getElementById("btnReset")
     };
 
-    let state = {
-      preset: "XAUUSD_2",
-      side: "BUY",
-      balance: 1000,
-      riskPct: 1,
-      entryPrice: 2650.00,
-      slPoints: 250,
-      rrRatio: 2
-    };
+    function getDefaultState() {
+      return {
+        preset: "XAUUSD",
+        side: "BUY",
+        balance: 10000,
+        riskPct: 0.5,
+        entryPrice: 0,
+        slPoints: 0,
+        rrRatio: 3
+      };
+    }
+
+    let state = getDefaultState();
 
     function loadState() {
       try {
@@ -385,12 +566,12 @@
       saveState();
 
       const riskAmount = balance * (riskPct / 100);
-      const valuePerPointPerLot = p.contractSize * p.pointSize;
+      const rewardAmount = riskAmount * rr;
+      const valuePerPointPerLot = p.contractSize * p.pointSize * (p.quoteToUSD || 1);
       const rawLots = (pts > 0 && valuePerPointPerLot > 0)
         ? riskAmount / (pts * valuePerPointPerLot)
         : 0;
 
-      // Round down to 0.01 lot step (minimum 0.01 if positive risk & valid points)
       const steppedLots = Math.floor(rawLots * 100) / 100;
       const lotSize = riskAmount > 0 && pts > 0 ? Math.max(0.01, steppedLots) : 0;
 
@@ -409,17 +590,15 @@
       }
 
       el.outRisk.textContent = `$${riskAmount.toFixed(2)}`;
+      el.outReward.textContent = `$${rewardAmount.toFixed(2)}`;
       el.outLot.textContent = lotSize.toFixed(2);
       el.outSL.textContent = slPrice.toFixed(p.decimals);
       el.outTP.textContent = tpPrice.toFixed(p.decimals);
     }
 
     el.symbolPreset.addEventListener("change", () => {
-      const nextPreset = PRESETS[el.symbolPreset.value] ? el.symbolPreset.value : "XAUUSD_2";
+      const nextPreset = PRESETS[el.symbolPreset.value] ? el.symbolPreset.value : "XAUUSD";
       state.preset = nextPreset;
-      const p = PRESETS[nextPreset];
-      state.entryPrice = p.defaultEntry;
-      state.slPoints = p.defaultSLPoints;
       syncInputsFromState();
       calculate();
     });
@@ -442,15 +621,7 @@
 
     el.btnReset.addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
-      state = {
-        preset: "XAUUSD_2",
-        side: "BUY",
-        balance: 1000,
-        riskPct: 1,
-        entryPrice: 2650.00,
-        slPoints: 250,
-        rrRatio: 2
-      };
+      state = getDefaultState();
       syncInputsFromState();
       calculate();
     });
